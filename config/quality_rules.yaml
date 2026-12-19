@@ -1,0 +1,681 @@
+metadata:
+  rule_set_name: BatchGuard Synthetic Dairy Audit Rules
+  rules_version: 0.1.0-synthetic
+  effective_date: '2026-01-01'
+  is_verified: false
+  rule_source: Synthetic Demo Placeholder (Unverified - replace with Sid's Farm QA
+    spec)
+  disclaimer: Illustrative synthetic thresholds for prototype demonstration only.
+    Does not replace laboratory testing, regulatory interpretation by qualified staff,
+    or human batch release approval.
+rules:
+- rule_id: LAB-001
+  rule_name: Antibiotic Residue Screen
+  category: Food Safety - Antibiotic
+  document_type: lab_report
+  parameter: antibiotic_residue
+  operator: in
+  allowed_values:
+  - Negative
+  - Absent
+  - Not Detected
+  - ND
+  unit: qualitative
+  required: true
+  severity: critical
+  product_applicability:
+  - '*'
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: Antibiotic residue screening must be Negative / Not Detected.
+- rule_id: LAB-002
+  rule_name: Adulteration Screen
+  category: Food Safety - Adulteration
+  document_type: lab_report
+  parameter: adulteration_test
+  operator: in
+  allowed_values:
+  - Negative
+  - Absent
+  - Not Detected
+  - ND
+  unit: qualitative
+  required: true
+  severity: critical
+  product_applicability:
+  - '*'
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: Adulteration panel (urea/detergent/neutralizer/starch) must be Negative.
+- rule_id: LAB-003
+  rule_name: Milk Fat Percentage (Whole Milk)
+  category: Composition - Fat
+  document_type: lab_report
+  parameter: fat_pct
+  operator: min
+  min_value: 3.5
+  unit: '%'
+  required: true
+  severity: major
+  product_applicability:
+  - Fresh Whole Milk
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: Illustrative synthetic minimum fat content for Fresh Whole Milk.
+- rule_id: LAB-003T
+  rule_name: Milk Fat Percentage (Toned Milk)
+  category: Composition - Fat
+  document_type: lab_report
+  parameter: fat_pct
+  operator: min
+  min_value: 3.0
+  unit: '%'
+  required: true
+  severity: major
+  product_applicability:
+  - Toned Milk
+  - Curd / Set Dahi
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: Illustrative synthetic minimum fat content for Toned Milk / Curd.
+- rule_id: LAB-003F
+  rule_name: Milk Fat Percentage (Full Cream / Buffalo)
+  category: Composition - Fat
+  document_type: lab_report
+  parameter: fat_pct
+  operator: min
+  min_value: 6.0
+  unit: '%'
+  required: true
+  severity: major
+  product_applicability:
+  - Full Cream Milk
+  - Buffalo Milk
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: Illustrative synthetic minimum fat content for Full Cream / Buffalo
+    Milk.
+- rule_id: LAB-004
+  rule_name: Solids-Not-Fat (SNF) Percentage
+  category: Composition - SNF
+  document_type: lab_report
+  parameter: snf_pct
+  operator: min
+  min_value: 8.5
+  unit: '%'
+  required: true
+  severity: major
+  product_applicability:
+  - Fresh Whole Milk
+  - Toned Milk
+  - Curd / Set Dahi
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: Illustrative synthetic minimum SNF percentage.
+- rule_id: LAB-004F
+  rule_name: Solids-Not-Fat (SNF) (Full Cream / Buffalo)
+  category: Composition - SNF
+  document_type: lab_report
+  parameter: snf_pct
+  operator: min
+  min_value: 9.0
+  unit: '%'
+  required: true
+  severity: major
+  product_applicability:
+  - Full Cream Milk
+  - Buffalo Milk
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: Illustrative synthetic minimum SNF for Full Cream / Buffalo Milk.
+- rule_id: LAB-005
+  rule_name: Milk pH Range
+  category: Freshness - pH
+  document_type: lab_report
+  parameter: ph
+  operator: range
+  min_value: 6.5
+  max_value: 6.8
+  unit: pH
+  required: true
+  severity: major
+  product_applicability:
+  - Fresh Whole Milk
+  - Toned Milk
+  - Full Cream Milk
+  - Buffalo Milk
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: Fresh milk pH must fall within inclusive range [6.5, 6.8].
+- rule_id: LAB-005C
+  rule_name: Curd pH Range
+  category: Freshness - pH
+  document_type: lab_report
+  parameter: ph
+  operator: range
+  min_value: 4.1
+  max_value: 4.7
+  unit: pH
+  required: true
+  severity: major
+  product_applicability:
+  - Curd / Set Dahi
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: Set curd pH must fall within inclusive range [4.1, 4.7].
+- rule_id: LAB-006
+  rule_name: Total Bacterial Count (SPC)
+  category: Microbiology - Bacterial Count
+  document_type: lab_report
+  parameter: total_bacterial_count
+  operator: max
+  max_value: 200000.0
+  unit: CFU/mL
+  required: false
+  severity: critical
+  product_applicability:
+  - Fresh Whole Milk
+  - Toned Milk
+  - Full Cream Milk
+  - Buffalo Milk
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: Maximum synthetic Total Bacterial Count limit.
+- rule_id: LAB-007
+  rule_name: Titratable Acidity
+  category: Freshness - Acidity
+  document_type: lab_report
+  parameter: acidity_pct
+  operator: range
+  min_value: 0.12
+  max_value: 0.18
+  unit: '%LA'
+  required: false
+  severity: minor
+  product_applicability:
+  - Fresh Whole Milk
+  - Toned Milk
+  - Full Cream Milk
+  - Buffalo Milk
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: Illustrative titratable acidity (% lactic acid) range.
+- rule_id: LAB-008
+  rule_name: Coliform Count
+  category: Microbiology - Coliform
+  document_type: lab_report
+  parameter: coliform_count
+  operator: max
+  max_value: 10.0
+  unit: CFU/mL
+  required: false
+  severity: critical
+  product_applicability:
+  - '*'
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: Illustrative synthetic coliform limit.
+- rule_id: COL-001
+  rule_name: Reception Milk Temperature
+  category: Cold Chain - Reception Temp
+  document_type: collection_reading
+  parameter: collection_temp_c
+  operator: max
+  max_value: 4.5
+  unit: C
+  required: true
+  severity: major
+  product_applicability:
+  - '*'
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: Reception temperature at collection centre must be <= 4.5 C.
+- rule_id: COL-002
+  rule_name: Collection Acceptance Indicator
+  category: Reception - Acceptance
+  document_type: collection_reading
+  parameter: acceptance_status
+  operator: in
+  allowed_values:
+  - Accepted
+  - Compliant
+  - Pass
+  - OK
+  unit: status
+  required: true
+  severity: major
+  product_applicability:
+  - '*'
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: Collection-centre acceptance flag must indicate Accepted/Compliant.
+- rule_id: CLN-001
+  rule_name: Sanitation Completion Status
+  category: Hygiene - Cleaning Log
+  document_type: cleaning_log
+  parameter: cleaning_status
+  operator: in
+  allowed_values:
+  - Completed
+  - Compliant
+  - Verified
+  - Pass
+  unit: status
+  required: true
+  severity: critical
+  product_applicability:
+  - '*'
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: CIP / equipment sanitation record must show Completed/Verified.
+- rule_id: CLN-002
+  rule_name: Operator Sign-off Present
+  category: Hygiene - Sign-off
+  document_type: cleaning_log
+  parameter: operator_signoff
+  operator: not_empty
+  unit: text
+  required: true
+  severity: minor
+  product_applicability:
+  - '*'
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: Cleaning record should include an operator name or sign-off.
+- rule_id: CLD-001
+  rule_name: Cold-Storage Temperature Limit
+  category: Cold Chain - Storage Temp
+  document_type: cold_storage_log
+  parameter: storage_temp_c
+  operator: max
+  max_value: 4.0
+  unit: C
+  required: true
+  severity: critical
+  product_applicability:
+  - '*'
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: All logged cold-storage temperature readings must be <= 4.0 C.
+- rule_id: CLD-002
+  rule_name: Cold-Storage Alarm Status
+  category: Cold Chain - Alarm
+  document_type: cold_storage_log
+  parameter: alarm_status
+  operator: in
+  allowed_values:
+  - Normal
+  - OK
+  - None
+  - No Alarm
+  - Clear
+  unit: status
+  required: true
+  severity: major
+  product_applicability:
+  - '*'
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: No active temperature alarm should be recorded during storage.
+- rule_id: CLD-003
+  rule_name: Cold-Storage Log Coverage Window
+  category: Cold Chain - Coverage
+  document_type: cold_storage_log
+  parameter: log_coverage_hours
+  operator: min
+  min_value: 4.0
+  unit: hours
+  required: false
+  severity: minor
+  product_applicability:
+  - '*'
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: Cold-storage temperature log should span at least 4 hours.
+- rule_id: SUP-001
+  rule_name: Supplier Certificate Status
+  category: Supplier Compliance
+  document_type: supplier_doc
+  parameter: certificate_status
+  operator: in
+  allowed_values:
+  - Valid
+  - Active
+  - Compliant
+  - Approved
+  unit: status
+  required: true
+  severity: major
+  product_applicability:
+  - '*'
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: Supplier source certificate/dispatch record must be Valid/Active.
+- rule_id: SUP-002
+  rule_name: Supplier Certificate Not Expired
+  category: Supplier Compliance
+  document_type: supplier_doc
+  parameter: valid_until
+  operator: date_not_before_batch
+  unit: date
+  required: false
+  severity: major
+  product_applicability:
+  - '*'
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: Supplier certificate expiry date must be on or after batch received
+    date.
+- rule_id: LAB-003G
+  rule_name: Ghee Milk Fat Percentage
+  category: Composition - Fat
+  document_type: lab_report
+  parameter: fat_pct
+  operator: min
+  min_value: 99.0
+  unit: '%'
+  required: true
+  severity: major
+  product_applicability:
+  - Ghee
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: Illustrative synthetic minimum fat content for Ghee.
+- rule_id: LAB-009G
+  rule_name: Ghee Moisture Limit
+  category: Composition - Moisture
+  document_type: lab_report
+  parameter: moisture_pct
+  operator: max
+  max_value: 0.5
+  unit: '%'
+  required: true
+  severity: major
+  product_applicability:
+  - Ghee
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: Illustrative synthetic maximum moisture content for Ghee.
+- rule_id: LAB-010G
+  rule_name: Ghee Free Fatty Acids (FFA)
+  category: Freshness - FFA
+  document_type: lab_report
+  parameter: ffa_pct
+  operator: max
+  max_value: 0.5
+  unit: '%'
+  required: false
+  severity: minor
+  product_applicability:
+  - Ghee
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: Illustrative synthetic maximum FFA (% oleic) for Ghee.
+- rule_id: LAB-011G
+  rule_name: Ghee Reichert-Meissl (RM) Value
+  category: Purity - RM Value
+  document_type: lab_report
+  parameter: rm_value
+  operator: min
+  min_value: 28.0
+  unit: RM
+  required: false
+  severity: major
+  product_applicability:
+  - Ghee
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: Illustrative synthetic minimum RM value for Ghee milk-fat purity.
+- rule_id: LAB-012G
+  rule_name: Ghee Peroxide Value
+  category: Freshness - Oxidation
+  document_type: lab_report
+  parameter: peroxide_value
+  operator: max
+  max_value: 0.6
+  unit: meq/kg
+  required: false
+  severity: minor
+  product_applicability:
+  - Ghee
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: Illustrative synthetic maximum peroxide value for Ghee.
+- rule_id: LAB-003B
+  rule_name: Butter Milk Fat Percentage
+  category: Composition - Fat
+  document_type: lab_report
+  parameter: fat_pct
+  operator: min
+  min_value: 80.0
+  unit: '%'
+  required: true
+  severity: major
+  product_applicability:
+  - Butter
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: Illustrative synthetic minimum fat content for Butter.
+- rule_id: LAB-009B
+  rule_name: Butter Moisture Limit
+  category: Composition - Moisture
+  document_type: lab_report
+  parameter: moisture_pct
+  operator: max
+  max_value: 16.0
+  unit: '%'
+  required: true
+  severity: major
+  product_applicability:
+  - Butter
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: Illustrative synthetic maximum moisture content for Butter.
+- rule_id: LAB-010B
+  rule_name: Butter Free Fatty Acids (FFA)
+  category: Freshness - FFA
+  document_type: lab_report
+  parameter: ffa_pct
+  operator: max
+  max_value: 0.5
+  unit: '%'
+  required: false
+  severity: minor
+  product_applicability:
+  - Butter
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: Illustrative synthetic maximum FFA (% oleic) for Butter.
+- rule_id: LAB-011B
+  rule_name: Butter Reichert-Meissl (RM) Value
+  category: Purity - RM Value
+  document_type: lab_report
+  parameter: rm_value
+  operator: min
+  min_value: 28.0
+  unit: RM
+  required: false
+  severity: major
+  product_applicability:
+  - Butter
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: Illustrative synthetic minimum RM value for Butter milk-fat purity.
+- rule_id: LAB-003P
+  rule_name: Paneer Milk Fat Percentage
+  category: Composition - Fat
+  document_type: lab_report
+  parameter: fat_pct
+  operator: min
+  min_value: 20.0
+  unit: '%'
+  required: true
+  severity: major
+  product_applicability:
+  - Paneer
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: Illustrative synthetic minimum fat content for Paneer.
+- rule_id: LAB-009P
+  rule_name: Paneer Moisture Limit
+  category: Composition - Moisture
+  document_type: lab_report
+  parameter: moisture_pct
+  operator: max
+  max_value: 60.0
+  unit: '%'
+  required: true
+  severity: major
+  product_applicability:
+  - Paneer
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: Illustrative synthetic maximum moisture content for Paneer.
+- rule_id: LAB-005P
+  rule_name: Paneer pH Range
+  category: Freshness - pH
+  document_type: lab_report
+  parameter: ph
+  operator: range
+  min_value: 5.2
+  max_value: 6.2
+  unit: pH
+  required: true
+  severity: major
+  product_applicability:
+  - Paneer
+  supplier_applicability:
+  - '*'
+  effective_date: '2026-01-01'
+  rule_source: Synthetic Demo Placeholder
+  rule_version: 0.1.0-synthetic
+  is_verified: false
+  description: Illustrative synthetic pH range for fresh Paneer.

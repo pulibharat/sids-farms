@@ -1,0 +1,74 @@
+# BatchGuard Required-Document Policies Configuration
+# =====================================================================
+# ILLUSTRATIVE SYNTHETIC DEMO CONFIGURATION — NOT CONFIRMED SID'S FARM POLICY
+# =====================================================================
+
+metadata:
+  policy_version: "0.1.0-synthetic"
+  effective_date: "2026-01-01"
+  is_verified: false
+  source_label: "Synthetic Demo Placeholder"
+
+required_documents:
+  - rule_id: "DOC-001"
+    document_type: "lab_report"
+    rule_name: "Required Laboratory Report"
+    category: "Missing Evidence - Lab"
+    severity: "critical"
+    required: true
+    product_applicability: ["*"]
+    supplier_applicability: ["*"]
+    description: "Every batch must include at least one laboratory test report."
+
+  - rule_id: "DOC-002"
+    document_type: "collection_reading"
+    rule_name: "Required Collection-Centre Readings"
+    category: "Missing Evidence - Collection"
+    severity: "major"
+    required: true
+    product_applicability: ["*"]
+    supplier_applicability: ["*"]
+    description: "Every batch must include collection-centre reception readings."
+
+  - rule_id: "DOC-003"
+    document_type: "cleaning_log"
+    rule_name: "Required Cleaning & Sanitation Log"
+    category: "Missing Evidence - Hygiene"
+    severity: "critical"
+    required: true
+    product_applicability: ["*"]
+    supplier_applicability: ["*"]
+    description: "Every batch must include a cleaning/CIP sanitation log."
+
+  - rule_id: "DOC-004"
+    document_type: "cold_storage_log"
+    rule_name: "Required Cold-Storage Temperature Log"
+    category: "Missing Evidence - Cold Storage"
+    severity: "critical"
+    required: true
+    product_applicability: ["*"]
+    supplier_applicability: ["*"]
+    description: "Every batch must include a cold-storage temperature log."
+
+  - rule_id: "DOC-005"
+    document_type: "supplier_doc"
+    rule_name: "Required Supplier / Source Document"
+    category: "Missing Evidence - Supplier Doc"
+    severity: "major"
+    required: true
+    product_applicability: ["*"]
+    supplier_applicability: ["*"]
+    description: "Every batch must include a supplier/source dispatch or certificate document."
+
+# Document linkage & cross-check rule metadata
+integrity_rules:
+  linkage_conflict_rule_id: "LNK-001"
+  linkage_conflict_severity: "critical"
+  linkage_conflict_category: "Data Integrity - Linkage Conflict"
+  unlinked_doc_rule_id: "LNK-002"
+  unlinked_doc_severity: "major"
+  low_confidence_rule_id: "EXT-001"
+  low_confidence_severity: "major"
+  repeat_failure_rule_id: "RPT-001"
+  repeat_failure_severity: "major"
+

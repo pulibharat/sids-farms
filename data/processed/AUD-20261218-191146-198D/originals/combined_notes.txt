@@ -1,0 +1,18 @@
+Batch BG-2026-101 from Green Valley (SUP-A), Fresh Whole Milk, date 2026-12-01
+antibiotic negative, adulteration negative, fat 3.9%, snf 8.7%, ph 6.65, spc 90000
+reception temp 3.7 C, acceptance status: Accepted
+cleaning completed, operator: R. Kumar
+cold storage temp 3.1 C, alarm normal, coverage 6 hours
+certificate valid, valid until 2027-06-30
+
+Batch BG-2026-102 from Deccan Chilling (SUP-B), Toned Milk, date 2026-12-02
+antibiotic positive, adulteration negative, fat 2.4%, snf 8.5%, ph 6.6
+reception temp 5.2 C, acceptance status: Accepted
+cleaning completed, operator: K. Rao
+cold storage spiked to 8.3 C, alarm active, coverage 4 hours
+certificate valid, valid until 2027-03-31
+
+Batch BG-2026-103 from Sahyadri (SUP-C), Full Cream Milk, date 2026-12-03
+antibiotic negative, adulteration negative, fat 6.2%, snf 9.1%, ph 6.64
+reception temp 3.9 C, accepted
+certificate valid until 2027-08-31

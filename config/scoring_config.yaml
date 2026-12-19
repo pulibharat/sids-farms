@@ -1,0 +1,43 @@
+version: 0.1.0-synthetic
+is_verified: false
+batch_status_policy:
+  fail_on_severities:
+  - critical
+  fail_on_major_count_gte: 99
+  incomplete_on_missing: true
+  incomplete_on_review: true
+  description: 'Default policy: FAIL if any critical rule fails; INCOMPLETE if no
+    critical failure exists but required evidence is missing or unresolved (MISSING/REVIEW)
+    or a non-critical check failed; PASS only when all required checks pass.'
+batch_score_formula:
+  formula_text: max(0, 100 - 25*critical_fail - 12*major_fail - 5*minor_fail - 15*missing
+    - 8*review)
+  base_score: 100
+  penalties:
+    critical_fail: 25
+    major_fail: 12
+    minor_fail: 5
+    missing: 15
+    review: 8
+supplier_score_formula:
+  formula_text: max(0, 100.0 - 25.0*(fail_count/batches) - 15.0*(missing_count/batches)
+    - 8.0*(review_count/batches) - 10.0*repeat_failure_categories_count)
+  base_score: 100.0
+  fail_weight_per_batch: 25.0
+  missing_weight_per_batch: 15.0
+  review_weight_per_batch: 8.0
+  repeat_category_penalty: 10.0
+  repeat_failure_min_batches: 2
+  exclude_unlinked_and_low_conf_from_fault: true
+  note: Unlinked or low-confidence (REVIEW) documents are tracked separately and never
+    converted into confirmed supplier failures.
+extraction_thresholds:
+  min_confidence_for_auto_pass: 0.75
+  min_ocr_confidence: 0.7
+  min_text_chars_for_native_pdf: 60
+evaluation:
+  numeric_tolerance_abs: 0.05
+  numeric_tolerance_rel: 0.01
+  manual_minutes_per_document: 4.5
+  manual_baseline_note: Illustrative benchmark assumption (4.5 min/document) for manual
+    audit preparation; replace with an observed stopwatch study using Sid's Farm staff.

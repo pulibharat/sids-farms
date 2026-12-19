@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="LactaOps Logo">
+  <defs>
+    <linearGradient id="lactaBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#005b66" />
+      <stop offset="52%" stop-color="#00838f" />
+      <stop offset="100%" stop-color="#26c6da" />
+    </linearGradient>
+    <linearGradient id="lactaDrop" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#ccf6fc" />
+    </linearGradient>
+  </defs>
+  <!-- M3 Squircle Badge -->
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#lactaBg)" />
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="17.25" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />
+  <!-- Orbital Ops Ring -->
+  <path d="M16 34a16 16 0 0 1 27.3-11.3" fill="none" stroke="rgba(158,239,253,0.65)" stroke-width="2.4" stroke-linecap="round" />
+  <circle cx="44" cy="21" r="2.6" fill="#9eeffd" />
+  <!-- Pure Milk Drop (Lacta) -->
+  <path d="M32 13C32 13 18 28.4 18 37.8C18 45.7 24.3 52 32 52C39.7 52 46 45.7 46 37.8C46 28.4 32 13 32 13Z" fill="url(#lactaDrop)" />
+  <!-- Precision QA Check Arc (Ops) -->
+  <path d="M25.5 38.4L30.2 43L39 33.4" fill="none" stroke="#006874" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

@@ -1,0 +1,500 @@
+{
+  "metadata": {
+    "label": "SYNTHETIC DEMO GROUND TRUTH \u2014 NOT REAL SID'S FARM DATA",
+    "total_files": 36,
+    "total_batches": 7,
+    "total_planted_defects": 19
+  },
+  "files": [
+    "BG-2026-001_cleaning_log.pdf",
+    "BG-2026-001_cold_storage_log.xlsx",
+    "BG-2026-001_collection_readings.xlsx",
+    "BG-2026-001_lab_report.pdf",
+    "BG-2026-001_supplier_cert.pdf",
+    "BG-2026-002_cleaning_log.pdf",
+    "BG-2026-002_cold_storage_log.xlsx",
+    "BG-2026-002_collection_readings.xlsx",
+    "BG-2026-002_lab_report_scan.png",
+    "BG-2026-002_supplier_cert.pdf",
+    "BG-2026-003_cleaning_log.pdf",
+    "BG-2026-003_cold_storage_log.xlsx",
+    "BG-2026-003_collection_readings.xlsx",
+    "BG-2026-003_lab_report.pdf",
+    "BG-2026-003_supplier_cert.pdf",
+    "BG-2026-004_cleaning_log.pdf",
+    "BG-2026-004_cold_storage_log.xlsx",
+    "BG-2026-004_collection_readings.xlsx",
+    "BG-2026-004_lab_report.pdf",
+    "BG-2026-004_supplier_cert.pdf",
+    "BG-2026-005_collection_readings.xlsx",
+    "BG-2026-005_lab_report.pdf",
+    "BG-2026-005_supplier_cert.pdf",
+    "BG-2026-006_cleaning_log.pdf",
+    "BG-2026-006_cold_storage_log.xlsx",
+    "BG-2026-006_collection_readings.xlsx",
+    "BG-2026-006_lab_report_scanned.pdf",
+    "BG-2026-006_supplier_cert.pdf",
+    "BG-2026-007_cleaning_log.pdf",
+    "BG-2026-007_cold_storage_log.xlsx",
+    "BG-2026-007_collection_readings.xlsx",
+    "BG-2026-007_lab_report.pdf",
+    "BG-2026-007_supplier_cert.pdf",
+    "corrupt_attachment.pdf",
+    "loose_supplier_certificate_unlinked.pdf",
+    "unknown_blurry_note.png"
+  ],
+  "batches": {
+    "BG-2026-001": {
+      "supplier_id": "SUP-A",
+      "product": "Fresh Whole Milk",
+      "expected_status": "PASS",
+      "scenario": "clean_pass"
+    },
+    "BG-2026-002": {
+      "supplier_id": "SUP-A",
+      "product": "Fresh Whole Milk",
+      "expected_status": "PASS",
+      "scenario": "clean_pass_ocr"
+    },
+    "BG-2026-003": {
+      "supplier_id": "SUP-B",
+      "product": "Toned Milk",
+      "expected_status": "FAIL",
+      "scenario": "planted_critical_fail"
+    },
+    "BG-2026-004": {
+      "supplier_id": "SUP-B",
+      "product": "Fresh Whole Milk",
+      "expected_status": "FAIL",
+      "scenario": "repeat_supplier_failure"
+    },
+    "BG-2026-005": {
+      "supplier_id": "SUP-C",
+      "product": "Full Cream Milk",
+      "expected_status": "INCOMPLETE",
+      "scenario": "missing_required_docs"
+    },
+    "BG-2026-006": {
+      "supplier_id": "SUP-C",
+      "product": "Curd / Set Dahi",
+      "expected_status": "FAIL",
+      "scenario": "scanned_pdf_and_linkage_conflict"
+    },
+    "BG-2026-007": {
+      "supplier_id": "SUP-A",
+      "product": "Buffalo Milk",
+      "expected_status": "FAIL",
+      "scenario": "incomplete_cleaning_and_expired_cert"
+    }
+  },
+  "documents": [
+    {
+      "filename": "BG-2026-001_lab_report.pdf",
+      "batch_id": "BG-2026-001",
+      "supplier_id": "SUP-A",
+      "doc_type": "lab_report",
+      "fields": {
+        "fat_pct": 3.9,
+        "snf_pct": 8.7,
+        "ph": 6.65,
+        "antibiotic_residue": "Negative",
+        "total_bacterial_count": 85000
+      },
+      "source_hint": "page 1 / table 2"
+    },
+    {
+      "filename": "BG-2026-001_collection_readings.xlsx",
+      "batch_id": "BG-2026-001",
+      "supplier_id": "SUP-A",
+      "doc_type": "collection_reading",
+      "fields": {
+        "collection_temp_c": 3.8,
+        "acceptance_status": "Accepted"
+      },
+      "source_hint": "CollectionSummary!B9"
+    },
+    {
+      "filename": "BG-2026-001_cleaning_log.pdf",
+      "batch_id": "BG-2026-001",
+      "supplier_id": "SUP-A",
+      "doc_type": "cleaning_log",
+      "fields": {
+        "cleaning_status": "Completed"
+      },
+      "source_hint": "page 1 / table 1"
+    },
+    {
+      "filename": "BG-2026-001_cold_storage_log.xlsx",
+      "batch_id": "BG-2026-001",
+      "supplier_id": "SUP-A",
+      "doc_type": "cold_storage_log",
+      "fields": {
+        "storage_temp_c": 3.5,
+        "alarm_status": "Normal"
+      },
+      "source_hint": "ColdLog!B13"
+    },
+    {
+      "filename": "BG-2026-001_supplier_cert.pdf",
+      "batch_id": "BG-2026-001",
+      "supplier_id": "SUP-A",
+      "doc_type": "supplier_doc",
+      "fields": {
+        "certificate_status": "Valid"
+      },
+      "source_hint": "page 1 / table 1"
+    },
+    {
+      "filename": "BG-2026-002_lab_report_scan.png",
+      "batch_id": "BG-2026-002",
+      "supplier_id": "SUP-A",
+      "doc_type": "lab_report",
+      "fields": {
+        "fat_pct": 4.1,
+        "snf_pct": 8.8,
+        "ph": 6.62,
+        "antibiotic_residue": "Negative"
+      },
+      "source_hint": "page 1 / OCR"
+    },
+    {
+      "filename": "BG-2026-002_collection_readings.xlsx",
+      "batch_id": "BG-2026-002",
+      "supplier_id": "SUP-A",
+      "doc_type": "collection_reading",
+      "fields": {
+        "collection_temp_c": 3.6,
+        "acceptance_status": "Accepted"
+      },
+      "source_hint": "CollectionSummary!B9"
+    },
+    {
+      "filename": "BG-2026-002_cleaning_log.pdf",
+      "batch_id": "BG-2026-002",
+      "supplier_id": "SUP-A",
+      "doc_type": "cleaning_log",
+      "fields": {
+        "cleaning_status": "Completed"
+      },
+      "source_hint": "page 1 / table 1"
+    },
+    {
+      "filename": "BG-2026-002_cold_storage_log.xlsx",
+      "batch_id": "BG-2026-002",
+      "supplier_id": "SUP-A",
+      "doc_type": "cold_storage_log",
+      "fields": {
+        "storage_temp_c": 3.3,
+        "alarm_status": "Normal"
+      },
+      "source_hint": "ColdLog!B13"
+    },
+    {
+      "filename": "BG-2026-002_supplier_cert.pdf",
+      "batch_id": "BG-2026-002",
+      "supplier_id": "SUP-A",
+      "doc_type": "supplier_doc",
+      "fields": {
+        "certificate_status": "Valid"
+      },
+      "source_hint": "page 1 / table 1"
+    },
+    {
+      "filename": "BG-2026-003_lab_report.pdf",
+      "batch_id": "BG-2026-003",
+      "supplier_id": "SUP-B",
+      "doc_type": "lab_report",
+      "fields": {
+        "antibiotic_residue": "Positive",
+        "fat_pct": 2.4,
+        "snf_pct": 8.6,
+        "ph": 6.6
+      },
+      "source_hint": "page 1 / table 2"
+    },
+    {
+      "filename": "BG-2026-003_collection_readings.xlsx",
+      "batch_id": "BG-2026-003",
+      "supplier_id": "SUP-B",
+      "doc_type": "collection_reading",
+      "fields": {
+        "collection_temp_c": 4.2,
+        "acceptance_status": "Accepted"
+      },
+      "source_hint": "CollectionSummary!B9"
+    },
+    {
+      "filename": "BG-2026-003_cleaning_log.pdf",
+      "batch_id": "BG-2026-003",
+      "supplier_id": "SUP-B",
+      "doc_type": "cleaning_log",
+      "fields": {
+        "cleaning_status": "Completed"
+      },
+      "source_hint": "page 1 / table 1"
+    },
+    {
+      "filename": "BG-2026-003_cold_storage_log.xlsx",
+      "batch_id": "BG-2026-003",
+      "supplier_id": "SUP-B",
+      "doc_type": "cold_storage_log",
+      "fields": {
+        "storage_temp_c": 8.6,
+        "alarm_status": "Alarm"
+      },
+      "source_hint": "ColdLog!B13"
+    },
+    {
+      "filename": "BG-2026-003_supplier_cert.pdf",
+      "batch_id": "BG-2026-003",
+      "supplier_id": "SUP-B",
+      "doc_type": "supplier_doc",
+      "fields": {
+        "certificate_status": "Valid"
+      },
+      "source_hint": "page 1 / table 1"
+    },
+    {
+      "filename": "BG-2026-004_lab_report.pdf",
+      "batch_id": "BG-2026-004",
+      "supplier_id": "SUP-B",
+      "doc_type": "lab_report",
+      "fields": {
+        "fat_pct": 3.1,
+        "snf_pct": 8.2,
+        "total_bacterial_count": 340000
+      },
+      "source_hint": "page 1 / table 2"
+    },
+    {
+      "filename": "BG-2026-004_collection_readings.xlsx",
+      "batch_id": "BG-2026-004",
+      "supplier_id": "SUP-B",
+      "doc_type": "collection_reading",
+      "fields": {
+        "collection_temp_c": 5.4
+      },
+      "source_hint": "CollectionSummary!B9"
+    },
+    {
+      "filename": "BG-2026-004_cleaning_log.pdf",
+      "batch_id": "BG-2026-004",
+      "supplier_id": "SUP-B",
+      "doc_type": "cleaning_log",
+      "fields": {
+        "cleaning_status": "Completed"
+      },
+      "source_hint": "page 1 / table 1"
+    },
+    {
+      "filename": "BG-2026-004_cold_storage_log.xlsx",
+      "batch_id": "BG-2026-004",
+      "supplier_id": "SUP-B",
+      "doc_type": "cold_storage_log",
+      "fields": {
+        "storage_temp_c": 7.4,
+        "alarm_status": "Alarm"
+      },
+      "source_hint": "ColdLog!B12"
+    },
+    {
+      "filename": "BG-2026-004_supplier_cert.pdf",
+      "batch_id": "BG-2026-004",
+      "supplier_id": "SUP-B",
+      "doc_type": "supplier_doc",
+      "fields": {
+        "certificate_status": "Valid"
+      },
+      "source_hint": "page 1 / table 1"
+    },
+    {
+      "filename": "BG-2026-005_lab_report.pdf",
+      "batch_id": "BG-2026-005",
+      "supplier_id": "SUP-C",
+      "doc_type": "lab_report",
+      "fields": {
+        "fat_pct": 6.3,
+        "snf_pct": 9.2,
+        "ph": 6.66
+      },
+      "source_hint": "page 1 / table 2"
+    },
+    {
+      "filename": "BG-2026-005_collection_readings.xlsx",
+      "batch_id": "BG-2026-005",
+      "supplier_id": "SUP-C",
+      "doc_type": "collection_reading",
+      "fields": {
+        "collection_temp_c": 3.9
+      },
+      "source_hint": "CollectionSummary!B9"
+    },
+    {
+      "filename": "BG-2026-005_supplier_cert.pdf",
+      "batch_id": "BG-2026-005",
+      "supplier_id": "SUP-C",
+      "doc_type": "supplier_doc",
+      "fields": {
+        "certificate_status": "Valid"
+      },
+      "source_hint": "page 1 / table 1"
+    },
+    {
+      "filename": "BG-2026-006_lab_report_scanned.pdf",
+      "batch_id": "BG-2026-006",
+      "supplier_id": "SUP-C",
+      "doc_type": "lab_report",
+      "fields": {
+        "fat_pct": 3.4,
+        "snf_pct": 8.9,
+        "ph": 4.45
+      },
+      "source_hint": "page 1 / OCR"
+    },
+    {
+      "filename": "BG-2026-006_collection_readings.xlsx",
+      "batch_id": "BG-2026-006",
+      "supplier_id": "SUP-A",
+      "doc_type": "collection_reading",
+      "fields": {
+        "collection_temp_c": 3.7
+      },
+      "source_hint": "CollectionSummary!B5"
+    }
+  ],
+  "planted_defects": [
+    {
+      "batch_id": "BG-2026-003",
+      "rule_id": "LAB-001",
+      "expected_status": "FAIL",
+      "defect_type": "antibiotic_positive",
+      "source": "BG-2026-003_lab_report.pdf"
+    },
+    {
+      "batch_id": "BG-2026-003",
+      "rule_id": "LAB-003T",
+      "expected_status": "FAIL",
+      "defect_type": "low_fat",
+      "source": "BG-2026-003_lab_report.pdf"
+    },
+    {
+      "batch_id": "BG-2026-003",
+      "rule_id": "CLD-001",
+      "expected_status": "FAIL",
+      "defect_type": "cold_storage_excursion",
+      "source": "BG-2026-003_cold_storage_log.xlsx"
+    },
+    {
+      "batch_id": "BG-2026-003",
+      "rule_id": "CLD-002",
+      "expected_status": "FAIL",
+      "defect_type": "cold_storage_alarm",
+      "source": "BG-2026-003_cold_storage_log.xlsx"
+    },
+    {
+      "batch_id": "BG-2026-004",
+      "rule_id": "LAB-003",
+      "expected_status": "FAIL",
+      "defect_type": "low_fat",
+      "source": "BG-2026-004_lab_report.pdf"
+    },
+    {
+      "batch_id": "BG-2026-004",
+      "rule_id": "LAB-004",
+      "expected_status": "FAIL",
+      "defect_type": "low_snf",
+      "source": "BG-2026-004_lab_report.pdf"
+    },
+    {
+      "batch_id": "BG-2026-004",
+      "rule_id": "LAB-006",
+      "expected_status": "FAIL",
+      "defect_type": "high_bacterial_count",
+      "source": "BG-2026-004_lab_report.pdf"
+    },
+    {
+      "batch_id": "BG-2026-004",
+      "rule_id": "COL-001",
+      "expected_status": "FAIL",
+      "defect_type": "high_reception_temp",
+      "source": "BG-2026-004_collection_readings.xlsx"
+    },
+    {
+      "batch_id": "BG-2026-004",
+      "rule_id": "CLD-001",
+      "expected_status": "FAIL",
+      "defect_type": "cold_storage_excursion_repeat",
+      "source": "BG-2026-004_cold_storage_log.xlsx"
+    },
+    {
+      "batch_id": "BG-2026-004",
+      "rule_id": "CLD-002",
+      "expected_status": "FAIL",
+      "defect_type": "cold_storage_alarm_repeat",
+      "source": "BG-2026-004_cold_storage_log.xlsx"
+    },
+    {
+      "batch_id": "BG-2026-005",
+      "rule_id": "DOC-003",
+      "expected_status": "MISSING",
+      "defect_type": "missing_cleaning_log",
+      "source": "batch_inventory"
+    },
+    {
+      "batch_id": "BG-2026-005",
+      "rule_id": "DOC-004",
+      "expected_status": "MISSING",
+      "defect_type": "missing_cold_storage_log",
+      "source": "batch_inventory"
+    },
+    {
+      "batch_id": "BG-2026-006",
+      "rule_id": "LNK-001",
+      "expected_status": "FAIL",
+      "defect_type": "supplier_id_conflict",
+      "source": "BG-2026-006_collection_readings.xlsx"
+    },
+    {
+      "batch_id": "BG-2026-007",
+      "rule_id": "CLN-001",
+      "expected_status": "FAIL",
+      "defect_type": "incomplete_cleaning",
+      "source": "BG-2026-007_cleaning_log.pdf"
+    },
+    {
+      "batch_id": "BG-2026-007",
+      "rule_id": "SUP-001",
+      "expected_status": "FAIL",
+      "defect_type": "expired_supplier_cert",
+      "source": "BG-2026-007_supplier_cert.pdf"
+    },
+    {
+      "batch_id": "BG-2026-007",
+      "rule_id": "SUP-002",
+      "expected_status": "FAIL",
+      "defect_type": "certificate_date_expired",
+      "source": "BG-2026-007_supplier_cert.pdf"
+    },
+    {
+      "batch_id": null,
+      "rule_id": "LNK-002",
+      "expected_status": "REVIEW",
+      "defect_type": "unreadable_unlinked_image",
+      "source": "unknown_blurry_note.png"
+    },
+    {
+      "batch_id": null,
+      "rule_id": "LNK-002",
+      "expected_status": "REVIEW",
+      "defect_type": "unlinked_supplier_doc",
+      "source": "loose_supplier_certificate_unlinked.pdf"
+    },
+    {
+      "batch_id": null,
+      "rule_id": "LNK-002",
+      "expected_status": "REVIEW",
+      "defect_type": "corrupt_pdf",
+      "source": "corrupt_attachment.pdf"
+    }
+  ]
+}

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LactaOps — Dairy QA Operations</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg?v=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Roboto+Mono:wght@500;600;700&family=Roboto:wght@400;500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=m3" />
+  <link rel="stylesheet" href="/static/m3.css?v=head1" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Clean, Focused Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon lacta-badge" aria-hidden="true">
+          <img src="/static/logo.svg?v=1" alt="LactaOps" width="42" height="42" class="lacta-logo-img" />
+        </div>
+        <div>
+          <div class="brand-title lacta-wordmark">Lacta<span class="brand-accent">Ops</span></div>
+          <div class="brand-sub">Dairy QA Operations</div>
+        </div>
+      </div>
+
+      <div class="nav-label">Main</div>
+      <nav class="nav-menu nav-menu-fixed" id="navMain"></nav>
+
+      <details class="sidebar-dropdown" open>
+        <summary class="nav-label sidebar-dropdown-summary">
+          <span>Products</span>
+          <span class="dd-chevron">▾</span>
+        </summary>
+        <nav class="nav-menu nav-menu-fixed" id="navProducts"></nav>
+      </details>
+
+      <div class="nav-label" style="margin-top:8px">Tools</div>
+      <nav class="nav-menu nav-menu-fixed" id="navTools"></nav>
+
+      <div class="sidebar-spacer"></div>
+
+      <div class="sidebar-footer">
+        <div class="auth-user-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+            <div style="min-width:0">
+              <div id="authUserName" class="auth-user-name">Not signed in</div>
+              <div id="authUserRole" class="auth-user-role">Read-only guest</div>
+            </div>
+            <button type="button" id="authActionBtn" class="auth-mini-btn">Sign In</button>
+          </div>
+        </div>
+        <div class="sf-live" style="margin-top:10px;margin-bottom:0">
+          <span class="live-dot"></span>
+          <span id="sfStatusText">Ready • 0 batches</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-nav-group">
+          <button id="navBackBtn" type="button" class="nav-back-btn hidden" title="Go back" aria-label="Go back">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          </button>
+          <div class="topbar-title-block">
+            <nav id="routeBreadcrumb" class="route-crumb hidden" aria-label="Route breadcrumb"></nav>
+            <h1 id="pageTitle">Home</h1>
+            <p id="pageSubtitle" class="topbar-sub">See which batches passed, failed, or need attention</p>
+          </div>
+        </div>
+
+        <div class="global-search-wrap">
+          <svg class="gs-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="globalSearchInput" type="text" placeholder="Find a batch, supplier, or rule…" autocomplete="off" />
+          <div id="globalSearchResults" class="gs-dropdown hidden"></div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="soundToggleBtn" class="btn btn-icon-box" title="Breakdown sound effects On/Off" aria-label="Toggle sound effects">🔊</button>
+          <button id="themeToggleBtn" class="btn btn-icon-box" title="Light / Dark mode" aria-label="Toggle theme">🌙</button>
+          <button id="goUploadBtn" class="btn btn-primary btn-sm">+ Upload Files</button>
+        </div>
+      </header>
+
+      <div id="disclaimerBanner" class="banner banner-warn">
+        <span id="disclaimerText"><strong>Demo Mode:</strong> Using sample files and example limits (not real Sid's Farm data). Always confirm final release with QA staff.</span>
+      </div>
+
+      <main id="content" class="content"></main>
+    </div>
+  </div>
+
+  <!-- Evidence Preview / Rule Editor Modal -->
+  <div id="evidenceModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <h3 id="modalTitle">Proof Document</h3>
+          <p id="modalSub" class="modal-sub"></p>
+        </div>
+        <div class="modal-header-actions">
+          <a id="modalRawLink" class="btn btn-secondary btn-sm" href="#" target="_blank">Download File</a>
+          <button id="modalCloseBtn" class="btn-icon" aria-label="Close">✕</button>
+        </div>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="chartTooltip" class="chart-tooltip hidden"></div>
+
+  <div id="loadingOverlay" class="loading-overlay hidden">
+    <div class="pipeline-card cine-card" id="pipelineCard">
+      <div class="cine-grid-bg" aria-hidden="true"></div>
+      <div class="cine-glow-orb orb-a" aria-hidden="true"></div>
+      <div class="cine-glow-orb orb-b" aria-hidden="true"></div>
+      <div class="cine-burst" id="cineBurst" aria-hidden="true"></div>
+
+      <div class="pipeline-head" style="position:relative;z-index:2">
+        <div class="pipe-ring-wrap">
+          <svg viewBox="0 0 56 56" width="56" height="56" class="pipe-ring-svg">
+            <circle cx="28" cy="28" r="23" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="4.5" />
+            <circle id="pipeRingArc" cx="28" cy="28" r="23" fill="none" stroke="url(#pipeRingGrad)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="144.5" stroke-dashoffset="130" transform="rotate(-90 28 28)" />
+            <defs>
+              <linearGradient id="pipeRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#10b981" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <span class="pipe-badge-icon" id="pipeSpinner">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+        </div>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+            <h3 id="loadingText" class="cine-title">Processing Mixed Documents…</h3>
+            <span id="pipePct" class="pipe-pct mono">0%</span>
+          </div>
+          <p id="pipeSub" class="cine-sub">Scanning, splitting batches &amp; sorting products automatically…</p>
+        </div>
+      </div>
+
+      <!-- Cinematic 3D Scanner → Orbital Core → Product Pods Theater -->
+      <div class="pipe-theater cine-theater" id="pipeTheater" aria-hidden="true">
+        <div class="pt-doc-stack">
+          <div class="pt-doc pt-doc-back2"></div>
+          <div class="pt-doc pt-doc-back"></div>
+          <div class="pt-doc pt-doc-front">
+            <div class="pt-hl hl1"></div>
+            <div class="pt-hl hl2"></div>
+            <div class="pt-line w70"></div>
+            <div class="pt-line w90"></div>
+            <div class="pt-line w60"></div>
+            <div class="pt-line w85"></div>
+            <div class="pt-line w75"></div>
+            <div class="pt-line w50"></div>
+            <div class="pt-line w80"></div>
+            <div class="pt-scan-beam"></div>
+          </div>
+          <div class="pt-caption">Mixed PDF</div>
+        </div>
+
+        <div class="pt-streams">
+          <svg viewBox="0 0 130 96" class="pt-lines-svg" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="streamGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.25"/>
+                <stop offset="50%" stop-color="#38bdf8" stop-opacity="1"/>
+                <stop offset="100%" stop-color="#10b981" stop-opacity="0.95"/>
+              </linearGradient>
+            </defs>
+            <path class="stream-base" d="M0,48 C42,48 56,14 130,14" />
+            <path class="stream-base" d="M0,48 C42,48 56,36 130,36" />
+            <path class="stream-base" d="M0,48 C42,48 56,60 130,60" />
+            <path class="stream-base" d="M0,48 C42,48 56,82 130,82" />
+            <path class="stream-flow f1" d="M0,48 C42,48 56,14 130,14" />
+            <path class="stream-flow f2" d="M0,48 C42,48 56,36 130,36" />
+            <path class="stream-flow f3" d="M0,48 C42,48 56,60 130,60" />
+            <path class="stream-flow f4" d="M0,48 C42,48 56,82 130,82" />
+          </svg>
+          <div class="pt-orbit">
+            <div class="pt-orbit-ring r1"></div>
+            <div class="pt-orbit-ring r2"></div>
+            <div class="pt-core" id="ptCore">⚡</div>
+          </div>
+        </div>
+
+        <div class="pt-buckets" id="ptBuckets">
+          <div class="pt-bucket b1"><span class="pb-ic">🥛</span><span class="pb-lbl">Milk</span><span class="pb-dot"></span></div>
+          <div class="pt-bucket b2"><span class="pb-ic">🧈</span><span class="pb-lbl">Ghee</span><span class="pb-dot"></span></div>
+          <div class="pt-bucket b3"><span class="pb-ic">🧀</span><span class="pb-lbl">Paneer</span><span class="pb-dot"></span></div>
+          <div class="pt-bucket b4"><span class="pb-ic">🥣</span><span class="pb-lbl">Curd</span><span class="pb-dot"></span></div>
+        </div>
+      </div>
+
+      <!-- Smooth Shimmer Progress Bar -->
+      <div class="pipe-progress-row" style="position:relative;z-index:2">
+        <div class="pipe-progress-track">
+          <div class="pipe-progress-fill" id="pipeProgressFill" style="width:8%"></div>
+        </div>
+        <span id="pipeTimer" class="pipe-timer mono">0.0s</span>
+      </div>
+
+      <!-- Live Extraction Ticker -->
+      <div class="cine-ticker" id="pipeTicker">
+        <span class="ticker-dot"></span>
+        <span id="pipeTickerText" class="mono">Initializing audit pipeline…</span>
+      </div>
+
+      <div id="pipeSteps" class="pipe-steps" style="position:relative;z-index:2"></div>
+      <div id="pipeResult" class="pipe-result hidden" style="position:relative;z-index:2"></div>
+    </div>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Floating LactaOps Assistant Chatbot -->
+  <button id="chatFab" class="chat-fab" title="Ask LactaOps Assistant" aria-label="Open LactaOps Assistant">
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    </svg>
+    <span class="chat-fab-label">Ask AI</span>
+  </button>
+
+  <section id="chatDrawer" class="chat-drawer hidden" aria-label="LactaOps Assistant">
+    <div class="chat-header">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="chat-avatar lacta-avatar"><img src="/static/logo.svg?v=1" alt="" width="34" height="34" /></div>
+        <div>
+          <div style="font-weight:800;font-size:14.5px;font-family:var(--font-brand)">LactaOps Assistant</div>
+          <div style="font-size:11px;opacity:0.84">Checks batches, suppliers, cold storage &amp; history</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:4px">
+        <button id="chatClearBtn" class="btn-icon" style="color:#fff" title="Clear chat">↺</button>
+        <button id="chatCloseBtn" class="btn-icon" style="color:#fff" title="Close">✕</button>
+      </div>
+    </div>
+    <div id="chatMessages" class="chat-messages"></div>
+    <div id="chatSuggestions" class="chat-suggestions"></div>
+    <form id="chatForm" class="chat-input-bar">
+      <input id="chatInput" type="text" placeholder="Ask why a batch failed, cold temp, supplier…" autocomplete="off" />
+      <button type="submit" class="btn btn-primary btn-sm">Send</button>
+    </form>
+  </section>
+
+  <!-- Sign-In Modal (Real SQLite Auth + Immutable Audit Trail) -->
+  <div id="authModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="auth-card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <div class="brand-icon lacta-badge" style="width:42px;height:42px;border-radius:12px">
+          <img src="/static/logo.svg?v=1" alt="LactaOps" width="42" height="42" class="lacta-logo-img" />
+        </div>
+        <div>
+          <h3 style="margin:0;font-size:18px;font-family:var(--font-brand);letter-spacing:-0.02em">Sign in to <span class="lacta-wordmark">Lacta<span class="brand-accent">Ops</span></span></h3>
+          <p class="muted" style="margin:2px 0 0;font-size:11.8px">Every upload, rule edit &amp; approval is logged under your username</p>
+        </div>
+      </div>
+      <div id="authError" class="alert-box hidden" style="margin-bottom:10px;padding:8px 10px;font-size:12px"></div>
+      <form id="authLoginForm" style="display:flex;flex-direction:column;gap:10px">
+        <div>
+          <label style="display:block;font-size:11.5px;font-weight:700;margin-bottom:4px">Username</label>
+          <input id="authUsername" class="input" style="width:100%" value="qa_admin" placeholder="e.g. qa_admin" autocomplete="username" required />
+        </div>
+        <div>
+          <label style="display:block;font-size:11.5px;font-weight:700;margin-bottom:4px">Password</label>
+          <input id="authPassword" type="password" class="input" style="width:100%" value="qa123" placeholder="Enter password" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:2px">Sign In</button>
+      </form>
+      <div class="auth-demo-box">
+        <div style="font-size:10.8px;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;color:var(--text-muted);margin-bottom:7px">Quick Demo Accounts (click to fill &amp; sign in)</div>
+        <div class="auth-demo-grid">
+          <button type="button" class="demo-acct-btn" data-u="qa_admin" data-p="qa123"><strong>QA Manager</strong><span>qa_admin · Full access</span></button>
+          <button type="button" class="demo-acct-btn" data-u="procurement" data-p="proc123"><strong>Procurement</strong><span>procurement · View &amp; reports</span></button>
+          <button type="button" class="demo-acct-btn" data-u="auditor" data-p="audit123"><strong>External Auditor</strong><span>auditor · Read-only</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js?v=head1"></script>
+</body>
+</html>

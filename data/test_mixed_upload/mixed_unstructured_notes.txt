@@ -1,0 +1,15 @@
+SYNTHETIC UNSTRUCTURED QUALITY NOTES (NOT REAL SID'S FARM DATA)
+
+Hey team, logging evening arrivals together:
+
+Batch BG-2026-508 from Green Valley (SUP-A), Buttermilk, date 2026-12-17
+antibiotic negative, adulteration negative, fat 3.6%, snf 8.7%, ph 6.62
+reception temp 3.9 C, accepted. cleaning completed, operator: M. Reddy
+cold storage temp 3.0 C, alarm normal, coverage 6 hours
+certificate valid until 2027-11-30
+
+Batch BG-2026-509 from Deccan Chilling (SUP-B), Desi Ghee, date 2026-12-18
+antibiotic negative, adulteration negative, fat 99.1%, snf 8.8%, ph 6.6
+reception temp 4.9 C, accepted. cleaning completed, operator: K. Rao
+cold storage spiked to 7.8 C, alarm active, coverage 4 hours
+certificate expired, valid until 2026-10-01
