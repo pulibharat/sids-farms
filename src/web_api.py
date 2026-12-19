@@ -33,6 +33,7 @@ from src.models import DOCUMENT_TYPE_LABELS, QualityRule, RequiredDocRule, Sever
 WEB_DIR = Path(__file__).resolve().parent / "web"
 
 app = FastAPI(title="LactaOps Audit Platform", version="0.2.0")
+app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -44,7 +45,6 @@ try:
     ensure_data_dirs()
 except OSError:
     pass
-app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
 
 
 def _ctx():
