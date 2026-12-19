@@ -11,14 +11,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-import openpyxl
 from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from src.audit import reaudit_existing_documents, run_audit_session
 from src.config_loader import (
     CONFIG_DIR,
     RUNTIME_CONFIG_DIR,
@@ -29,21 +27,12 @@ from src.config_loader import (
     save_scoring_config,
 )
 from src.db import Database
-from src.evaluation import run_evaluation
-from src.generate_synthetic import FILES_DIR, generate_synthetic_dataset
 from src.investigator import answer_chat_query, build_supplier_decisions, investigate_batch
 from src.models import DOCUMENT_TYPE_LABELS, QualityRule, RequiredDocRule, Severity
-from src.pdf_extract import render_pdf_page_image
-from src.report import (
-    generate_batch_csv,
-    generate_batch_pdf,
-    generate_supplier_csv,
-    generate_supplier_pdf,
-)
 
 WEB_DIR = Path(__file__).resolve().parent / "web"
 
-app = FastAPI(title="BatchGuard Audit Platform", version="0.2.0")
+app = FastAPI(title="LactaOps Audit Platform", version="0.2.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -51,7 +40,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-ensure_data_dirs()
+try:
+    ensure_data_dirs()
+except OSError:
+    pass
 if WEB_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
 
@@ -382,6 +374,9 @@ def reset_all_records(request: Request) -> Dict[str, Any]:
 def run_demo_audit(request: Request) -> Dict[str, Any]:
     actor = _require_permission(request, "can_upload", "load or run demo audits")
     cfg, db = _ctx()
+    from src.audit import run_audit_session
+    from src.generate_synthetic import FILES_DIR, generate_synthetic_dataset
+
     if not FILES_DIR.exists() or not any(FILES_DIR.iterdir()):
         generate_synthetic_dataset(force=True)
     res = run_audit_session(
@@ -422,6 +417,8 @@ async def upload_and_audit(
             dest.write_bytes(content)
             saved_paths.append(dest)
             orig_names[str(dest)] = safe_name
+
+        from src.audit import run_audit_session
 
         res = run_audit_session(
             input_paths=saved_paths,
@@ -469,6 +466,8 @@ def paste_and_audit(request: Request, payload: PasteAuditRequest) -> Dict[str, A
     with tempfile.TemporaryDirectory() as tmpdir:
         fpath = Path(tmpdir) / safe_label
         fpath.write_text(body, encoding="utf-8")
+        from src.audit import run_audit_session
+
         res = run_audit_session(
             input_paths=[fpath],
             input_set_label=f"paste:{safe_label}",
@@ -547,6 +546,8 @@ def preview_document(document_id: str, location: str = Query("")) -> Dict[str, A
 
     if ext in {".xlsx", ".xlsm"}:
         try:
+            import openpyxl
+
             wb = openpyxl.load_workbook(str(fpath), data_only=True)
             sheets_data = []
             for sname in wb.sheetnames:
@@ -586,6 +587,8 @@ def preview_document(document_id: str, location: str = Query("")) -> Dict[str, A
             with fpath.open("r", encoding="utf-8-sig", errors="replace") as fh:
                 rows = list(csv.reader(fh))
             max_c = max((len(r) for r in rows), default=0)
+            import openpyxl
+
             cols = [openpyxl.utils.get_column_letter(i + 1) for i in range(max_c)]
             padded = [r + [""] * (max_c - len(r)) for r in rows]
             return {
@@ -610,6 +613,8 @@ def render_document_page(document_id: str, page_no: int) -> Response:
     if not fpath.exists() or fpath.suffix.lower() != ".pdf":
         raise HTTPException(status_code=404, detail="PDF file unavailable.")
     try:
+        from src.pdf_extract import render_pdf_page_image
+
         img = render_pdf_page_image(fpath, page_no=page_no, scale=1.7)
         buf = io.BytesIO()
         img.save(buf, format="PNG")
@@ -709,6 +714,8 @@ def download_batch_pdf(batch_id: str) -> Response:
     batch = db.get_batch(batch_id)
     if not batch:
         raise HTTPException(status_code=404, detail="Batch not found.")
+    from src.report import generate_batch_pdf
+
     pdf_bytes = generate_batch_pdf(batch, db.get_findings(batch_id=batch_id), db.get_documents(batch_id=batch_id), config=cfg)
     return Response(
         content=pdf_bytes,
@@ -723,6 +730,8 @@ def download_batch_csv(batch_id: str) -> Response:
     batch = db.get_batch(batch_id)
     if not batch:
         raise HTTPException(status_code=404, detail="Batch not found.")
+    from src.report import generate_batch_csv
+
     csv_bytes = generate_batch_csv(batch, db.get_findings(batch_id=batch_id), db.get_documents(batch_id=batch_id))
     return Response(
         content=csv_bytes,
@@ -806,6 +815,8 @@ def download_supplier_pdf(supplier_id: str) -> Response:
         raise HTTPException(status_code=404, detail="Supplier not found.")
     s_batches = [b for b in db.get_batches() if b.get("supplier_id") == supplier_id]
     s_findings = db.get_findings(supplier_id=supplier_id)
+    from src.report import generate_supplier_pdf
+
     pdf_bytes = generate_supplier_pdf(m, s_batches, s_findings, config=cfg)
     return Response(
         content=pdf_bytes,
@@ -823,6 +834,8 @@ def download_supplier_csv(supplier_id: str) -> Response:
         raise HTTPException(status_code=404, detail="Supplier not found.")
     s_batches = [b for b in db.get_batches() if b.get("supplier_id") == supplier_id]
     s_findings = db.get_findings(supplier_id=supplier_id)
+    from src.report import generate_supplier_csv
+
     csv_bytes = generate_supplier_csv(m, s_batches, s_findings)
     return Response(
         content=csv_bytes,
@@ -1353,6 +1366,8 @@ def global_search(q: str = Query(..., min_length=1)) -> Dict[str, Any]:
 def execute_evaluation(request: Request) -> Dict[str, Any]:
     actor = _require_permission(request, "can_run_eval", "run evaluation benchmarks")
     cfg, _ = _ctx()
+    from src.evaluation import run_evaluation
+
     res = run_evaluation(config=cfg)
     _log_action(actor, "run_evaluation", "evaluation", cfg.rules_version, {"extraction_accuracy": res.get("extraction_accuracy_pct")})
     return res
@@ -1365,6 +1380,8 @@ def run_reaudit(request: Request) -> Dict[str, Any]:
     cfg, db = _ctx()
     if not db.get_documents():
         raise HTTPException(status_code=400, detail="No ingested documents found in database to re-audit.")
+    from src.audit import reaudit_existing_documents
+
     res = reaudit_existing_documents(db=db, config=cfg)
     run = res["audit_run"]
     _log_action(actor, "reaudit", "audit_run", run.audit_id, {"rules_version": run.rules_version, "overall_status": run.overall_status})

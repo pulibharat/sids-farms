@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List
@@ -16,10 +17,16 @@ CONFIG_DIR = PROJECT_ROOT / "config"
 DATA_DIR = PROJECT_ROOT / "data"
 SYNTHETIC_DIR = DATA_DIR / "synthetic"
 
-# On Vercel serverless, the project directory is read-only — route writable data to /tmp
-_IS_SERVERLESS = bool(os.environ.get("VERCEL"))
-_RUNTIME_ROOT = Path("/tmp/lactaops") if _IS_SERVERLESS else DATA_DIR
-RUNTIME_CONFIG_DIR = (Path("/tmp/lactaops/config") if _IS_SERVERLESS else CONFIG_DIR)
+# On Vercel/Lambda serverless, the project directory is read-only — route writable data to temp dir
+_IS_SERVERLESS = bool(
+    os.environ.get("VERCEL")
+    or os.environ.get("VERCEL_ENV")
+    or os.environ.get("AWS_LAMBDA_FUNCTION_NAME")
+)
+_RUNTIME_ROOT = (Path(tempfile.gettempdir()) / "lactaops") if _IS_SERVERLESS else DATA_DIR
+RUNTIME_CONFIG_DIR = (
+    (_RUNTIME_ROOT / "config") if _IS_SERVERLESS else CONFIG_DIR
+)
 
 INCOMING_DIR = _RUNTIME_ROOT / "incoming"
 PROCESSED_DIR = _RUNTIME_ROOT / "processed"
