@@ -710,7 +710,23 @@ function toast(msg, kind = "ok") {
   toastTimer = setTimeout(() => el.classList.add("hidden"), 3500);
 }
 
+const _GET_CACHE = new Map();
+const _CACHE_TTL_MS = 25000;
+const _CACHEABLE_PREFIXES = ["/api/overview", "/api/analytics", "/api/wastage", "/api/matrix", "/api/decisions", "/api/suppliers", "/api/documents"];
+
+function invalidateApiCache() {
+  _GET_CACHE.clear();
+}
+
 async function api(url, opts = {}) {
+  const method = String(opts.method || "GET").toUpperCase();
+  const isCacheable = method === "GET" && _CACHEABLE_PREFIXES.some(p => url.startsWith(p));
+  if (isCacheable) {
+    const hit = _GET_CACHE.get(url);
+    if (hit && (Date.now() - hit.ts) < _CACHE_TTL_MS) {
+      return hit.data;
+    }
+  }
   const headers = { ...(opts.headers || {}) };
   if (state.token) headers["Authorization"] = `Bearer ${state.token}`;
   const res = await fetch(url, { ...opts, headers });
@@ -722,7 +738,13 @@ async function api(url, opts = {}) {
     }
     throw new Error(detail);
   }
-  return res.json();
+  const data = await res.json();
+  if (method !== "GET") {
+    invalidateApiCache();
+  } else if (isCacheable) {
+    _GET_CACHE.set(url, { ts: Date.now(), data });
+  }
+  return data;
 }
 
 function updateAuthUI() {
@@ -1198,21 +1220,21 @@ function renderSidebar() {
     if (uploadBtn) uploadBtn.style.display = state.role === "quality" ? "" : "none";
 
     const banner = document.getElementById("disclaimerBanner");
-    if (state.role !== "quality") {
-      const rName = state.role === "procurement" ? "Procurement (View & Reports Only)" : "Auditor (Read-Only)";
-      banner.className = "banner banner-warn";
-      document.getElementById("disclaimerText").innerHTML = `<strong>🔒 Restricted Access — ${rName}:</strong> Uploading files, changing quality limits, re-auditing, and editing issue notes are locked to <strong>QA Manager</strong>.`;
-    } else if (state.overview.is_verified) {
-      banner.className = "banner banner-ok";
-      document.getElementById("disclaimerText").innerHTML = `<strong>Verified Rules Active:</strong> Using approved rules (<code>${esc(state.overview.rules_version)}</code>). Always confirm final release with QA staff.`;
-    } else {
-      banner.className = "banner banner-warn";
-      document.getElementById("disclaimerText").innerHTML = `<strong>Demo Mode:</strong> Using sample files and example limits (not real Sid's Farm data). Always confirm final release with QA staff.`;
+    const bannerTxt = document.getElementById("disclaimerText");
+    if (banner && bannerTxt) {
+      if (state.role !== "quality") {
+        const rName = state.role === "procurement" ? "Procurement (View & Reports Only)" : "Auditor (Read-Only)";
+        banner.className = "banner banner-warn";
+        bannerTxt.innerHTML = `<strong>🔒 Restricted Access — ${rName}:</strong> Uploading files, changing quality limits, re-auditing, and editing issue notes are locked to <strong>QA Manager</strong>.`;
+      } else {
+        banner.style.display = "none";
+      }
     }
   }
 }
 
-async function refreshOverview() {
+async function refreshOverview(force = false) {
+  if (force) invalidateApiCache();
   const [ov, an] = await Promise.all([api("/api/overview"), api("/api/analytics")]);
   state.overview = ov;
   state.analytics = an;

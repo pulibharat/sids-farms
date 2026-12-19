@@ -107,18 +107,33 @@ def _resolve_yaml_read_path(filename: str, config_dir: Path | str | None = None)
     return CONFIG_DIR / filename
 
 
+_CONFIG_CACHE: Dict[tuple, BatchGuardConfig] = {}
+
+
 def load_config(config_dir: Path | str | None = None) -> BatchGuardConfig:
-    """Load quality rules, required-document policies, and scoring config from YAML."""
-    rules_raw = _read_yaml(_resolve_yaml_read_path("quality_rules.yaml", config_dir))
-    doc_raw = _read_yaml(_resolve_yaml_read_path("document_requirements.yaml", config_dir))
-    scoring_raw = _read_yaml(_resolve_yaml_read_path("scoring_config.yaml", config_dir))
+    """Load quality rules, required-document policies, and scoring config from YAML (mtime-cached)."""
+    p_rules = _resolve_yaml_read_path("quality_rules.yaml", config_dir)
+    p_docs = _resolve_yaml_read_path("document_requirements.yaml", config_dir)
+    p_score = _resolve_yaml_read_path("scoring_config.yaml", config_dir)
+    cache_key = (
+        str(p_rules), p_rules.stat().st_mtime_ns if p_rules.exists() else 0,
+        str(p_docs), p_docs.stat().st_mtime_ns if p_docs.exists() else 0,
+        str(p_score), p_score.stat().st_mtime_ns if p_score.exists() else 0,
+    )
+    cached = _CONFIG_CACHE.get(cache_key)
+    if cached is not None:
+        return cached
+
+    rules_raw = _read_yaml(p_rules)
+    doc_raw = _read_yaml(p_docs)
+    scoring_raw = _read_yaml(p_score)
 
     quality_rules = [QualityRule(**item) for item in rules_raw.get("rules", [])]
     required_docs = [
         RequiredDocRule(**item) for item in doc_raw.get("required_documents", [])
     ]
 
-    return BatchGuardConfig(
+    cfg = BatchGuardConfig(
         rules_metadata=rules_raw.get("metadata", {}),
         quality_rules=quality_rules,
         doc_policy_metadata=doc_raw.get("metadata", {}),
@@ -126,6 +141,9 @@ def load_config(config_dir: Path | str | None = None) -> BatchGuardConfig:
         integrity_rules=doc_raw.get("integrity_rules", {}),
         scoring_config=scoring_raw,
     )
+    _CONFIG_CACHE.clear()
+    _CONFIG_CACHE[cache_key] = cfg
+    return cfg
 
 
 def _rule_to_dict(rule: QualityRule) -> Dict[str, Any]:

@@ -215,13 +215,19 @@ def _verify_password(password: str, stored: str) -> bool:
         return False
 
 
+_INITIALIZED_DBS: set[str] = set()
+
+
 class Database:
     """Thin SQLite repository wrapper for BatchGuard."""
 
     def __init__(self, db_path: Path | str | None = None) -> None:
         self.db_path = Path(db_path) if db_path else DEFAULT_DB_PATH
-        self.db_path.parent.mkdir(parents=True, exist_ok=True)
-        self.init_schema()
+        key = str(self.db_path.resolve())
+        if key not in _INITIALIZED_DBS or not self.db_path.exists():
+            self.db_path.parent.mkdir(parents=True, exist_ok=True)
+            self.init_schema()
+            _INITIALIZED_DBS.add(key)
 
     def connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(str(self.db_path))
