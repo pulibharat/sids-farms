@@ -2294,56 +2294,84 @@ async function renderMatrixPage(root) {
   const rows = mx.matrix_rows || [];
   const colTotals = mx.column_totals || {};
 
-  // Build Matrix Grid HTML (just like the reference timetable pill grid!)
+  // Build Enterprise Compact QA Matrix (clean rows, quiet status dots, popping failure markers, bold score)
   const gridHtml = rows.length ? `
-    <div class="matrix-table-wrap">
-      <table class="matrix-table">
+    <div class="qa-matrix-wrap">
+      <table class="qa-matrix">
         <thead>
           <tr>
-            <th class="row-hdr">Batch / Date</th>
+            <th class="row-hdr">Batch</th>
             ${cols.map(c => `<th>${esc(c.short)}</th>`).join("")}
-            <th>Total</th>
+            <th class="score-hdr">Score</th>
           </tr>
         </thead>
         <tbody>
-          ${rows.map(r => `
-            <tr id="mxrow-${esc(r.batch_id)}" class="${state.matrixFocusBatchId === r.batch_id ? "mx-row-focus" : ""}">
-              <td>
-                <button class="matrix-row-btn" data-open-batch="${esc(r.batch_id)}" data-tip="<b>${esc(r.batch_id)}</b><br/>${esc(r.product)} • ${esc(r.supplier_id)}<br/>Score: ${r.score}/100 (${friendlyStatus(r.audit_status)})">
-                  <span class="matrix-row-date">${esc(r.batch_id.replace("BG-2026-", "#"))} <span class="muted" style="font-weight:500">${esc(r.date_short)}</span></span>
-                  <span class="matrix-row-sub">${esc(r.supplier_id)} • ${esc(r.product.split(" ")[0])}</span>
+          ${rows.map(r => {
+            const pct = r.row_total ? Math.round((r.row_passed / r.row_total) * 100) : 0;
+            const barCol = r.audit_status === "FAIL" ? "#dc2626" : r.audit_status === "INCOMPLETE" ? "#d97706" : "#16a34a";
+            const scoreCol = r.audit_status === "FAIL" ? "var(--fail)" : r.audit_status === "INCOMPLETE" ? "var(--warn)" : "var(--pass)";
+            const rowCls = [
+              r.audit_status === "FAIL" ? "row-has-fail" : "",
+              state.matrixFocusBatchId === r.batch_id ? "mx-row-focus" : "",
+            ].filter(Boolean).join(" ");
+            return `<tr id="mxrow-${esc(r.batch_id)}" class="${rowCls}">
+              <td class="qa-batch-cell">
+                <button type="button" class="qa-batch-btn" data-open-batch="${esc(r.batch_id)}" data-tip="<b>${esc(r.batch_id)}</b> · ${friendlyStatus(r.audit_status)}<br/>${esc(r.product)} • ${esc(r.supplier_id)}<br/>Score: <b>${r.score}/100</b> (${r.row_passed}/${r.row_total} checks)<br/><span style='opacity:.8'>Click to open full investigation</span>">
+                  <span class="qa-batch-top">
+                    <span class="qa-batch-id">${esc(r.batch_id.replace("BG-2026-", "#"))}</span>
+                    <span class="qa-batch-date">${esc(r.date_short)}</span>
+                  </span>
+                  <span class="qa-batch-sub"><span class="qa-sup-tag">${esc(r.supplier_id)}</span> · ${esc(r.product.split(" ")[0])}</span>
                 </button>
               </td>
               ${cols.map(c => {
                 const cell = r.cells[c.key] || { status: "NA", short: c.short, name: c.name, detail: "Not recorded" };
+                const canProof = cell.status !== "NA" && cell.document_id;
+                const actionAttr = cell.status === "NA"
+                  ? "disabled"
+                  : (cell.status !== "PASS" && canProof)
+                    ? `data-ev="${esc(cell.document_id)}" data-loc="${esc(cell.source_location || "")}" data-sub="${esc(r.batch_id + ' · ' + cell.name + ' (' + friendlyStatus(cell.status) + ')')}"`
+                    : `data-open-batch="${esc(r.batch_id)}"`;
+                const clickHint = cell.status === "NA" ? "" : (cell.status !== "PASS" && canProof ? "Click to open source proof" : "Click to open batch details");
                 const tip = cell.status === "NA"
-                  ? `<b>${esc(r.batch_id)} · ${esc(cell.name)}</b><br/>Not recorded`
-                  : `<b>${esc(r.batch_id)} · ${esc(cell.name)} (${friendlyStatus(cell.status)})</b><br/>Found: <b>${esc(cell.found)}</b>${cell.expected ? ` • Expected: ${esc(cell.expected)}` : ""}<br/><span style='opacity:.8'>Click to open batch details</span>`;
-                const txt = cell.status === "NA" ? "—" : cell.status === "PASS" ? "PASS" : cell.status === "FAIL" ? "FAIL" : cell.status === "MISSING" ? "!" : "?";
-                return `<td><button class="mx-pill mx-${esc(cell.status)}" ${cell.status !== "NA" ? `data-open-batch="${esc(r.batch_id)}"` : ""} data-tip="${tip}">${esc(txt)}</button></td>`;
+                  ? `<b>${esc(r.batch_id)} · ${esc(cell.name)}</b><br/>Not applicable / not recorded`
+                  : `<b>${esc(r.batch_id)} · ${esc(cell.name)} (${friendlyStatus(cell.status)})</b><br/>Found: <b>${esc(cell.found)}</b>${cell.expected ? `<br/>Expected: ${esc(cell.expected)}` : ""}<br/><span style='opacity:.8'>${clickHint}</span>`;
+                let glyph = `<span class="qa-ind-na">—</span>`;
+                if (cell.status === "PASS") glyph = `<span class="qa-dot-pass"></span>`;
+                else if (cell.status === "FAIL") glyph = `<span class="qa-ind-fail">✕</span>`;
+                else if (cell.status === "MISSING") glyph = `<span class="qa-ind-missing">!</span>`;
+                else if (cell.status === "REVIEW") glyph = `<span class="qa-ind-review">?</span>`;
+                return `<td><button type="button" class="qa-dot-btn" ${actionAttr} data-tip="${tip}" aria-label="${esc(r.batch_id + ' ' + cell.name + ' ' + cell.status)}">${glyph}</button></td>`;
               }).join("")}
-              <td class="mx-total-cell" style="color:${r.row_passed === r.row_total && r.row_total > 0 ? '#10a37f' : '#dc2626'}">${r.row_passed}/${r.row_total}</td>
-            </tr>
-          `).join("")}
+              <td class="qa-score-cell">
+                <div class="qa-score-wrap">
+                  <span class="qa-micro-bar"><span class="qa-micro-fill" style="width:${pct}%;background:${barCol}"></span></span>
+                  <span class="qa-score-txt" style="color:${scoreCol}">${r.row_passed}/${r.row_total}</span>
+                </div>
+              </td>
+            </tr>`;
+          }).join("")}
         </tbody>
         <tfoot>
           <tr>
-            <td class="matrix-row-date" style="padding:6px">Total</td>
+            <td class="row-ftr">Pass Rate</td>
             ${cols.map(c => {
               const ct = colTotals[c.key] || { passed: 0, total: 0 };
-              return `<td class="mx-total-cell">${ct.passed}/${ct.total}</td>`;
+              const cPct = ct.total ? ct.passed / ct.total : 1;
+              const colStyle = cPct < 0.75 ? "color:var(--fail)" : cPct < 1 ? "color:var(--warn)" : "";
+              return `<td style="${colStyle}">${ct.passed}/${ct.total}</td>`;
             }).join("")}
-            <td class="mx-total-cell" style="font-size:13px">${k.checks_passed}/${k.checks_total}</td>
+            <td class="score-ftr">${k.checks_passed}/${k.checks_total}</td>
           </tr>
         </tfoot>
       </table>
     </div>
-    <div class="mx-legend">
-      <span><span class="mx-leg-dot" style="background:#10a37f"></span>Passed</span>
-      <span><span class="mx-leg-dot" style="background:#e11d48"></span>Failed</span>
-      <span><span class="mx-leg-dot" style="background:#fef3c7;border:1px solid #f59e0b"></span>Missing (!)</span>
-      <span><span class="mx-leg-dot" style="background:#ede9fe;border:1px solid #a78bfa"></span>Unclear (?)</span>
-      <span><span class="mx-leg-dot" style="background:var(--surface-hover);border:1px solid var(--border)"></span>Not recorded</span>
+    <div class="mx-legend" style="margin-top:10px">
+      <span><span class="qa-dot-pass" style="display:inline-block;vertical-align:middle;margin-right:6px"></span>Passed</span>
+      <span><span class="qa-ind-fail" style="width:15px;height:15px;font-size:9px;margin-right:5px">✕</span>Failed <span class="muted">(click for proof)</span></span>
+      <span><span class="qa-ind-missing" style="width:15px;height:15px;font-size:9.5px;margin-right:5px">!</span>Missing</span>
+      <span><span class="qa-ind-review" style="width:15px;height:15px;font-size:9.5px;margin-right:5px">?</span>Review</span>
+      <span><span class="qa-ind-na" style="margin-right:5px">—</span>N/A for product</span>
     </div>
   ` : `<div class="empty-state" style="padding:28px">No batches found for this product &amp; month.</div>`;
 
@@ -2544,6 +2572,9 @@ async function renderMatrixPage(root) {
 
   root.querySelectorAll("[data-open-batch]").forEach(el => {
     el.onclick = () => navigate("batch", { batchId: el.dataset.openBatch, batchTab: "findings" });
+  });
+  root.querySelectorAll("[data-ev]").forEach(el => {
+    el.onclick = () => openEvidenceModal(el.dataset.ev, el.dataset.loc || "", el.dataset.sub || "");
   });
   root.querySelectorAll("[data-go-page]").forEach(el => {
     el.onclick = () => navigate(el.dataset.goPage);
