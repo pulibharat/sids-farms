@@ -44,8 +44,7 @@ try:
     ensure_data_dirs()
 except OSError:
     pass
-if WEB_DIR.exists():
-    app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
+app.mount("/static", StaticFiles(directory=str(WEB_DIR)), name="static")
 
 
 def _ctx():
