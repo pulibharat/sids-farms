@@ -20,6 +20,8 @@ from pydantic import BaseModel
 
 from src.audit import reaudit_existing_documents, run_audit_session
 from src.config_loader import (
+    CONFIG_DIR,
+    RUNTIME_CONFIG_DIR,
     ensure_data_dirs,
     load_config,
     save_document_requirements,
@@ -1583,7 +1585,8 @@ def update_scoring_config(request: Request, payload: Dict[str, Any]) -> Dict[str
 
 
 # ---------------- Wastage & Financial Loss Impact Engine ----------------
-_WASTAGE_RATES_PATH = Path(__file__).resolve().parent.parent / "config" / "wastage_rates.json"
+_WASTAGE_RATES_PATH = RUNTIME_CONFIG_DIR / "wastage_rates.json"
+_WASTAGE_RATES_FALLBACK = CONFIG_DIR / "wastage_rates.json"
 
 DEFAULT_WASTAGE_RATES: Dict[str, Dict[str, Any]] = {
     "Fresh Whole Milk": {"default_qty": 1000, "unit": "L", "rate_inr": 56},
@@ -1600,9 +1603,10 @@ DEFAULT_WASTAGE_RATES: Dict[str, Dict[str, Any]] = {
 
 def _load_wastage_rates() -> Dict[str, Dict[str, Any]]:
     rates = {k: dict(v) for k, v in DEFAULT_WASTAGE_RATES.items()}
-    if _WASTAGE_RATES_PATH.exists():
+    read_path = _WASTAGE_RATES_PATH if _WASTAGE_RATES_PATH.exists() else _WASTAGE_RATES_FALLBACK
+    if read_path.exists():
         try:
-            saved = json.loads(_WASTAGE_RATES_PATH.read_text(encoding="utf-8"))
+            saved = json.loads(read_path.read_text(encoding="utf-8"))
             if isinstance(saved, dict):
                 for k, v in saved.items():
                     if isinstance(v, dict) and "rate_inr" in v and "default_qty" in v:

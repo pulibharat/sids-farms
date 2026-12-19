@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List
@@ -13,11 +14,17 @@ from src.models import QualityRule, RequiredDocRule
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 CONFIG_DIR = PROJECT_ROOT / "config"
 DATA_DIR = PROJECT_ROOT / "data"
-INCOMING_DIR = DATA_DIR / "incoming"
-PROCESSED_DIR = DATA_DIR / "processed"
-REPORTS_DIR = DATA_DIR / "reports"
 SYNTHETIC_DIR = DATA_DIR / "synthetic"
-DB_DIR = DATA_DIR / "database"
+
+# On Vercel serverless, the project directory is read-only — route writable data to /tmp
+_IS_SERVERLESS = bool(os.environ.get("VERCEL"))
+_RUNTIME_ROOT = Path("/tmp/lactaops") if _IS_SERVERLESS else DATA_DIR
+RUNTIME_CONFIG_DIR = (Path("/tmp/lactaops/config") if _IS_SERVERLESS else CONFIG_DIR)
+
+INCOMING_DIR = _RUNTIME_ROOT / "incoming"
+PROCESSED_DIR = _RUNTIME_ROOT / "processed"
+REPORTS_DIR = _RUNTIME_ROOT / "reports"
+DB_DIR = _RUNTIME_ROOT / "database"
 DEFAULT_DB_PATH = DB_DIR / "batchguard.sqlite"
 
 
@@ -77,16 +84,27 @@ def _write_yaml(path: Path, payload: Dict[str, Any]) -> None:
 
 def ensure_data_dirs() -> None:
     """Create required runtime directories if missing."""
-    for directory in (INCOMING_DIR, PROCESSED_DIR, REPORTS_DIR, SYNTHETIC_DIR, DB_DIR):
+    dirs = [INCOMING_DIR, PROCESSED_DIR, REPORTS_DIR, DB_DIR]
+    if not _IS_SERVERLESS:
+        dirs.append(SYNTHETIC_DIR)
+    for directory in dirs:
         directory.mkdir(parents=True, exist_ok=True)
+
+
+def _resolve_yaml_read_path(filename: str, config_dir: Path | str | None = None) -> Path:
+    if config_dir:
+        return Path(config_dir) / filename
+    override = RUNTIME_CONFIG_DIR / filename
+    if _IS_SERVERLESS and override.exists():
+        return override
+    return CONFIG_DIR / filename
 
 
 def load_config(config_dir: Path | str | None = None) -> BatchGuardConfig:
     """Load quality rules, required-document policies, and scoring config from YAML."""
-    cfg_dir = Path(config_dir) if config_dir else CONFIG_DIR
-    rules_raw = _read_yaml(cfg_dir / "quality_rules.yaml")
-    doc_raw = _read_yaml(cfg_dir / "document_requirements.yaml")
-    scoring_raw = _read_yaml(cfg_dir / "scoring_config.yaml")
+    rules_raw = _read_yaml(_resolve_yaml_read_path("quality_rules.yaml", config_dir))
+    doc_raw = _read_yaml(_resolve_yaml_read_path("document_requirements.yaml", config_dir))
+    scoring_raw = _read_yaml(_resolve_yaml_read_path("scoring_config.yaml", config_dir))
 
     quality_rules = [QualityRule(**item) for item in rules_raw.get("rules", [])]
     required_docs = [
@@ -127,7 +145,7 @@ def save_quality_rules(
     config_dir: Path | str | None = None,
 ) -> None:
     """Persist validated quality rules and metadata back to quality_rules.yaml."""
-    cfg_dir = Path(config_dir) if config_dir else CONFIG_DIR
+    cfg_dir = Path(config_dir) if config_dir else RUNTIME_CONFIG_DIR
     payload = {
         "metadata": metadata,
         "rules": [_rule_to_dict(r) for r in rules],
@@ -142,7 +160,7 @@ def save_document_requirements(
     config_dir: Path | str | None = None,
 ) -> None:
     """Persist required-document policies and integrity metadata back to document_requirements.yaml."""
-    cfg_dir = Path(config_dir) if config_dir else CONFIG_DIR
+    cfg_dir = Path(config_dir) if config_dir else RUNTIME_CONFIG_DIR
     payload = {
         "metadata": metadata,
         "required_documents": [_req_doc_to_dict(r) for r in required_documents],
@@ -156,5 +174,5 @@ def save_scoring_config(
     config_dir: Path | str | None = None,
 ) -> None:
     """Persist scoring formulas, status policy, confidence thresholds, and eval settings."""
-    cfg_dir = Path(config_dir) if config_dir else CONFIG_DIR
+    cfg_dir = Path(config_dir) if config_dir else RUNTIME_CONFIG_DIR
     _write_yaml(cfg_dir / "scoring_config.yaml", scoring_config)
