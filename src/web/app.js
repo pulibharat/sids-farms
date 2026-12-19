@@ -2267,6 +2267,16 @@ async function renderMatrixPage(root) {
     return;
   }
 
+  // Auto-select a Milk product by default (never land on "All Products" unless user picks it explicitly)
+  const availProds = [...new Set((state.overview.batches || []).map(b => b.product).filter(Boolean))].sort();
+  if ((!state.matrixProduct || !availProds.includes(state.matrixProduct)) && !state.matrixAllExplicit && availProds.length) {
+    const milkPick =
+      availProds.find(p => p === "Fresh Whole Milk") ||
+      availProds.find(p => p.toLowerCase().includes("milk")) ||
+      availProds[0];
+    state.matrixProduct = milkPick;
+  }
+
   const params = new URLSearchParams();
   if (state.matrixProduct) params.set("product", state.matrixProduct);
   if (state.matrixMonth) params.set("month", state.matrixMonth);
@@ -2561,7 +2571,11 @@ async function renderMatrixPage(root) {
   `;
 
   // Wire dropdowns, toggles & click-through to exact batch details!
-  root.querySelector("#mxProductSel").onchange = (e) => { state.matrixProduct = e.target.value; navigate("matrix"); };
+  root.querySelector("#mxProductSel").onchange = (e) => {
+    state.matrixProduct = e.target.value;
+    state.matrixAllExplicit = e.target.value === "";
+    navigate("matrix");
+  };
   root.querySelector("#mxMonthSel").onchange = (e) => { state.matrixMonth = e.target.value; navigate("matrix"); };
   root.querySelector("#mxViewGrid").onclick = () => { state.matrixView = "grid"; navigate("matrix"); };
   root.querySelector("#mxViewPills").onclick = () => { state.matrixView = "pills"; navigate("matrix"); };
